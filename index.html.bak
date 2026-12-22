@@ -1,0 +1,146 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2775.2">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+  </style>
+</head>
+<body>
+<p class="p1"><br></p>
+<p class="p2">&lt;!DOCTYPE html&gt;</p>
+<p class="p2">&lt;html lang="en"&gt;</p>
+<p class="p2">&lt;head&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;title&gt;DBMS Capstone | Schema Evolution&lt;/title&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"&gt;</p>
+<p class="p2">&lt;/head&gt;</p>
+<p class="p2">&lt;body&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;aside class="sidebar"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;div class="brand"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="brand-icon"&gt;DB&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div&gt;&lt;strong&gt;DBMS Studio&lt;/strong&gt;&lt;small&gt;CAPSTONE PROJECT&lt;/small&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;div class="nav-label"&gt;WORKSPACE&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;button class="nav active" data-page="overview"&gt;▦ &lt;span&gt;Overview&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;button class="nav" data-page="tables"&gt;▤ &lt;span&gt;Tables Explorer&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;button class="nav" data-page="sql"&gt;⌘ &lt;span&gt;SQL Query Editor&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;div class="nav-label"&gt;DATABASE TOOLS&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;button class="nav" data-page="schema"&gt;⇄ &lt;span&gt;Schema Comparison&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;button class="nav" data-page="migrations"&gt;◷ &lt;span&gt;Migration History&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;button class="nav" data-page="constraints"&gt;⬡ &lt;span&gt;Integrity Constraints&lt;/span&gt;&lt;/button&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;div class="sidebar-bottom"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;span class="status-dot"&gt;&lt;/span&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div&gt;&lt;strong&gt;PostgreSQL 18&lt;/strong&gt;&lt;small&gt;Local database&lt;/small&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;/aside&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;main class="main"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;header class="topbar"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div&gt;&lt;span class="crumb"&gt;Workspace /&lt;/span&gt; &lt;strong id="pageTitle"&gt;Overview&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="connection"&gt;&lt;span class="status-dot"&gt;&lt;/span&gt; Database Connected&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/header&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;section class="content"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="page" id="overview"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="heading"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div&gt;&lt;p class="eyebrow"&gt;DATABASE MANAGEMENT SYSTEM&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;h1&gt;Project Overview&lt;/h1&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;p class="muted"&gt;Relational Database Schema Evolution and Migration Analysis&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;button class="primary" onclick="loadDashboard()"&gt;↻ Refresh Data&lt;/button&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="stats"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;&lt;span&gt;DATABASE TABLES&lt;/span&gt;&lt;strong id="tablesCount"&gt;—&lt;/strong&gt;&lt;small&gt;Public schema&lt;/small&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;&lt;span&gt;TOTAL STUDENTS&lt;/span&gt;&lt;strong id="studentsCount"&gt;—&lt;/strong&gt;&lt;small&gt;Student records&lt;/small&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;&lt;span&gt;TOTAL COURSES&lt;/span&gt;&lt;strong id="coursesCount"&gt;—&lt;/strong&gt;&lt;small&gt;Available courses&lt;/small&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="stat-card"&gt;&lt;span&gt;ENROLLMENTS&lt;/span&gt;&lt;strong id="enrollmentsCount"&gt;—&lt;/strong&gt;&lt;small&gt;Course registrations&lt;/small&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="grid-two"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="panel-head"&gt;&lt;h3&gt;Project Information&lt;/h3&gt;&lt;span class="tag"&gt;ACTIVE&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;p class="muted"&gt;This project demonstrates how a relational database schema evolves over time while maintaining data consistency and integrity.&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="info-row"&gt;&lt;span&gt;Database&lt;/span&gt;&lt;strong&gt;PostgreSQL 18&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="info-row"&gt;&lt;span&gt;Backend&lt;/span&gt;&lt;strong&gt;Python + Flask&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="info-row"&gt;&lt;span&gt;Database&lt;/span&gt;&lt;strong&gt;capstone_db&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="info-row"&gt;&lt;span&gt;Schema&lt;/span&gt;&lt;strong&gt;public&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="panel-head"&gt;&lt;h3&gt;Schema Evolution&lt;/h3&gt;&lt;span class="tag blue"&gt;VERSION 2&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="version"&gt;&lt;div class="version-icon"&gt;01&lt;/div&gt;&lt;div&gt;&lt;strong&gt;Version 1 — Initial Schema&lt;/strong&gt;&lt;small&gt;Core student information and relationships&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="version-line"&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;div class="version"&gt;&lt;div class="version-icon purple"&gt;02&lt;/div&gt;&lt;div&gt;&lt;strong&gt;Version 2 — Extended Schema&lt;/strong&gt;&lt;small&gt;Email, phone, created_at and constraints&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">            </span>&lt;p class="muted note"&gt;Use Schema Comparison to inspect the changes.&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="panel"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel-head"&gt;&lt;h3&gt;Database Tables&lt;/h3&gt;&lt;button class="text-button" onclick="showPage('tables')"&gt;Explore tables →&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div id="tableQuickList" class="quick-list"&gt;Loading tables...&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="page hidden" id="tables"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="heading"&gt;&lt;div&gt;&lt;p class="eyebrow"&gt;DATABASE STRUCTURE&lt;/p&gt;&lt;h1&gt;Tables Explorer&lt;/h1&gt;&lt;p class="muted"&gt;Explore table columns and stored records.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="grid-two explorer"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel"&gt;&lt;h3&gt;Tables&lt;/h3&gt;&lt;div id="tableList"&gt;Loading...&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel"&gt;&lt;h3 id="selectedTable"&gt;Select a table&lt;/h3&gt;&lt;div id="tableDetails" class="muted"&gt;Choose a table to view its structure and records.&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="page hidden" id="sql"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="heading"&gt;&lt;div&gt;&lt;p class="eyebrow"&gt;QUERY WORKSPACE&lt;/p&gt;&lt;h1&gt;SQL Query Editor&lt;/h1&gt;&lt;p class="muted"&gt;Run read-only SELECT queries against capstone_db.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="panel"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel-head"&gt;&lt;h3&gt;SQL Editor&lt;/h3&gt;&lt;span class="tag"&gt;READ ONLY&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;textarea id="sqlInput" spellcheck="false"&gt;SELECT * FROM students;&lt;/textarea&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="editor-actions"&gt;&lt;span class="muted"&gt;Maximum 200 rows displayed&lt;/span&gt;&lt;button class="primary" onclick="runSQL()"&gt;▶ Run Query&lt;/button&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div id="queryMessage" class="muted result-message"&gt;Ready to execute.&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div id="queryResults"&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="page hidden" id="schema"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="heading"&gt;&lt;div&gt;&lt;p class="eyebrow"&gt;SCHEMA EVOLUTION&lt;/p&gt;&lt;h1&gt;Schema Comparison&lt;/h1&gt;&lt;p class="muted"&gt;Compare the original student structure with the current schema.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="grid-two"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel"&gt;&lt;span class="tag"&gt;VERSION 1&lt;/span&gt;&lt;h3&gt;Original Students Table&lt;/h3&gt;&lt;div id="v1Columns"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="panel"&gt;&lt;span class="tag blue"&gt;VERSION 2&lt;/span&gt;&lt;h3&gt;Current Students Table&lt;/h3&gt;&lt;div id="v2Columns"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="panel"&gt;&lt;h3&gt;All Current Database Columns&lt;/h3&gt;&lt;div id="allSchema"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="page hidden" id="migrations"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="heading"&gt;&lt;div&gt;&lt;p class="eyebrow"&gt;CHANGE MANAGEMENT&lt;/p&gt;&lt;h1&gt;Migration History&lt;/h1&gt;&lt;p class="muted"&gt;Recorded schema versions and change log.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="panel"&gt;&lt;h3&gt;Schema Versions&lt;/h3&gt;&lt;div id="migrationVersions"&gt;Loading...&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="panel"&gt;&lt;h3&gt;Schema Change Log&lt;/h3&gt;&lt;div id="migrationChanges"&gt;Loading...&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><br></p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;div class="page hidden" id="constraints"&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="heading"&gt;&lt;div&gt;&lt;p class="eyebrow"&gt;DATA VALIDATION&lt;/p&gt;&lt;h1&gt;Integrity Constraints&lt;/h1&gt;&lt;p class="muted"&gt;Constraints protect relational data accuracy and consistency.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="panel"&gt;&lt;h3&gt;Database Constraints&lt;/h3&gt;&lt;div id="constraintList"&gt;Loading...&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;div class="panel"&gt;&lt;h3&gt;Demonstrated Validation Rules&lt;/h3&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="info-row"&gt;&lt;span&gt;Primary Key&lt;/span&gt;&lt;strong&gt;Unique row identification&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="info-row"&gt;&lt;span&gt;Foreign Key&lt;/span&gt;&lt;strong&gt;Valid table relationships&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="info-row"&gt;&lt;span&gt;NOT NULL&lt;/span&gt;&lt;strong&gt;Required values&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="info-row"&gt;&lt;span&gt;UNIQUE&lt;/span&gt;&lt;strong&gt;No duplicate email or phone&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">          </span>&lt;div class="info-row"&gt;&lt;span&gt;CHECK&lt;/span&gt;&lt;strong&gt;Age and email validation&lt;/strong&gt;&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p2"><span class="Apple-converted-space">    </span>&lt;footer&gt;DBMS Capstone Project &lt;span&gt;PostgreSQL · Flask · SQL&lt;/span&gt;&lt;/footer&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;/main&gt;</p>
+<p class="p2"><span class="Apple-converted-space">  </span>&lt;script src="{{ url_for('static', filename='script.js') }}"&gt;&lt;/script&gt;</p>
+<p class="p2">&lt;/body&gt;</p>
+<p class="p2">&lt;/html&gt;</p>
+</body>
+</html>

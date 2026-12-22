@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Capstone Project | Database Schema Evolution</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2 class="sidebar-title">DBMS Project</h2>
+        <span class="sidebar-subtitle">Schema Evolution &amp; Migration</span>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-section-label">MAIN MENU</div>
+        <button type="button" class="nav-link active" data-page="overview" onclick="showPage('overview')">
+          <span class="nav-bullet">&bull;</span> Overview
+        </button>
+        <button type="button" class="nav-link" data-page="crud" onclick="showPage('crud')">
+          <span class="nav-bullet">&bull;</span> Data Management (CRUD)
+        </button>
+        <button type="button" class="nav-link" data-page="tables" onclick="showPage('tables')">
+          <span class="nav-bullet">&bull;</span> Tables Explorer
+        </button>
+        <button type="button" class="nav-link" data-page="sql" onclick="showPage('sql')">
+          <span class="nav-bullet">&bull;</span> SQL Query Editor
+        </button>
+
+        <div class="nav-section-label">ANALYSIS TOOLS</div>
+        <button type="button" class="nav-link" data-page="schema" onclick="showPage('schema')">
+          <span class="nav-bullet">&bull;</span> Schema Comparison
+        </button>
+        <button type="button" class="nav-link" data-page="migrations" onclick="showPage('migrations')">
+          <span class="nav-bullet">&bull;</span> Migration History
+        </button>
+        <button type="button" class="nav-link" data-page="constraints" onclick="showPage('constraints')">
+          <span class="nav-bullet">&bull;</span> Integrity Constraints
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="db-status-box">
+          <div class="status-line">
+            <span class="status-dot"></span>
+            <span class="status-title" id="sidebarDbStatus">Connected</span>
+          </div>
+          <div class="db-info" id="sidebarDbEngine">PostgreSQL 18</div>
+          <div class="db-subinfo" id="sidebarDbName">capstone_db (localhost)</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="project-tag">DBMS CAPSTONE</span>
+          <span class="separator">/</span>
+          <strong id="pageTitle">Overview</strong>
+        </div>
+        <div class="topbar-meta">
+          <span class="badge badge-success" id="topbarStatus">Connected to PostgreSQL</span>
+          <span class="badge badge-blue" id="topbarVersion">Schema V2</span>
+        </div>
+      </header>
+
+      <div class="page-body">
+        <!-- 1. OVERVIEW PAGE -->
+        <section class="page-content" id="overview">
+          <div class="section-header">
+            <div>
+              <h1 class="page-heading">Relational Database Schema Evolution &amp; Migration Analysis</h1>
+              <p class="page-subheading">College Capstone Project &bull; Evaluation of SQL DDL Migrations &amp; Integrity Constraints</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="loadDashboard()">Refresh Data</button>
+          </div>
+
+          <!-- Simple Metric Boxes -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <span class="metric-label">TOTAL TABLES</span>
+              <div class="metric-number" id="tablesCount">—</div>
+              <span class="metric-desc">Public relations</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">TOTAL STUDENTS</span>
+              <div class="metric-number" id="studentsCount">—</div>
+              <span class="metric-desc">Student records</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">TOTAL COURSES</span>
+              <div class="metric-number" id="coursesCount">—</div>
+              <span class="metric-desc">Offered courses</span>
+            </div>
+            <div class="metric-card">
+              <span class="metric-label">TOTAL ENROLLMENTS</span>
+              <div class="metric-number" id="enrollmentsCount">—</div>
+              <span class="metric-desc">Course enrollments</span>
+            </div>
+          </div>
+
+          <!-- Project Description & Database Info -->
+          <div class="grid-2col">
+            <div class="content-card">
+              <h3 class="card-heading">Project Overview</h3>
+              <p class="card-text">
+                This project demonstrates the practical lifecycle of relational database schema evolution. It analyzes how a college database safely transitions from an initial schema (Version 1) to an extended schema (Version 2) without losing data, while enforcing strict relational integrity constraints.
+              </p>
+              <table class="info-table">
+                <tbody>
+                  <tr>
+                    <td class="info-key">Database Engine:</td>
+                    <td class="info-val" id="metaPgVersion">PostgreSQL 18</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Database Name:</td>
+                    <td class="info-val" id="metaDbName">capstone_db</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Schema:</td>
+                    <td class="info-val">public</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Backend Framework:</td>
+                    <td class="info-val">Python + Flask + Psycopg</td>
+                  </tr>
+                  <tr>
+                    <td class="info-key">Schema Version:</td>
+                    <td class="info-val" id="metaSchemaVersion">Version 2 (Applied)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="content-card">
+              <h3 class="card-heading">Schema Evolution Summary</h3>
+              <p class="card-text">
+                The database evolved across two distinct versions to support enhanced student record keeping:
+              </p>
+              <table class="simple-table">
+                <thead>
+                  <tr>
+                    <th>Version</th>
+                    <th>Status</th>
+                    <th>Key Characteristics</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Version 1</strong></td>
+                    <td><span class="badge badge-gray">Baseline</span></td>
+                    <td>Original structure with core student attributes: <code>student_id</code>, <code>full_name</code>, <code>age</code>, <code>department_id</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Version 2</strong></td>
+                    <td><span class="badge badge-blue">Current</span></td>
+                    <td>Extended schema: added <code>email</code> (UNIQUE, CHECK), <code>phone</code> (UNIQUE, NOT NULL), and <code>created_at</code> timestamp.</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="card-footer-action">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="showPage('schema')">View Detailed Schema Comparison &rarr;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Table Access -->
+          <div class="content-card">
+            <h3 class="card-heading">Database Tables</h3>
+            <p class="card-text">Click on any table below to inspect its schema and data in the Tables Explorer:</p>
+            <div id="tableQuickList" class="table-chips">
+              <span class="loading-text">Loading tables...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- DATA MANAGEMENT (CRUD) PAGE -->
+        <section class="page-content hidden" id="crud">
+          <div class="section-header">
+            <div>
+              <h1 class="page-heading">Data Management (CRUD)</h1>
+              <p class="page-subheading">Create, read, update, and delete live records directly in PostgreSQL <code>capstone_db</code> with relational integrity verification.</p>
+            </div>
+            <div class="header-action-group">
+              <button type="button" class="btn btn-secondary" onclick="loadCrudData()">
+                <span class="btn-icon">&#x21bb;</span> Refresh Table
+              </button>
+              <button type="button" class="btn btn-primary" onclick="openAddModal()">
+                <span>+ Add Record</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Selection Tabs & Live Search -->
+          <div class="content-card crud-selector-card">
+            <div class="crud-selector-row">
+              <div class="crud-selector-left">
+                <span class="crud-selector-label">ENTITY:</span>
+                <div class="crud-tabs">
+                  <button type="button" class="crud-tab-btn active" id="tab-students" onclick="switchCrudTable('students')">
+                    <strong>students</strong>
+                    <span class="badge badge-gray" id="crudCount-students">—</span>
+                  </button>
+                  <button type="button" class="crud-tab-btn" id="tab-departments" onclick="switchCrudTable('departments')">
+                    <strong>departments</strong>
+                    <span class="badge badge-gray" id="crudCount-departments">—</span>
+                  </button>
+                  <button type="button" class="crud-tab-btn" id="tab-courses" onclick="switchCrudTable('courses')">
+                    <strong>courses</strong>
+                    <span class="badge badge-gray" id="crudCount-courses">—</span>
+                  </button>
+                  <button type="button" class="crud-tab-btn" id="tab-enrollments" onclick="switchCrudTable('enrollments')">
+                    <strong>enrollments</strong>
+                    <span class="badge badge-gray" id="crudCount-enrollments">—</span>
+                  </button>
+                </div>
+              </div>
+              <div class="crud-search-box">
+                <input type="text" id="crudSearchInput" class="crud-search-input" placeholder="Search / filter rows..." oninput="filterCrudRecords()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Status / Notification Alert Banner -->
+          <div id="crudAlert" class="status-box hidden" role="alert"></div>
+
+          <!-- Active Table Display Card -->
+          <div class="content-card">
+            <div class="table-header-bar">
+              <div>
+                <h2 class="selected-table-title" id="crudActiveTableTitle">Table: students</h2>
+                <span class="selected-table-meta" id="crudActiveTableMeta">Loading live PostgreSQL records...</span>
+              </div>
+              <div class="table-action-buttons">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadCrudData()">Refresh</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="openAddModal()">+ Add New Record</button>
+              </div>
+            </div>
+
+            <div id="crudTableWrap" class="table-wrap">
+              <span class="loading-text">Loading records from PostgreSQL...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TABLES EXPLORER PAGE -->
+        <section class="page-content hidden" id="tables">
+          <div class="section-header">
+            <div>
+              <h1 class="page-heading">Tables Explorer</h1>
+              <p class="page-subheading">Select any table to view its columns, data types, constraints, and stored records.</p>
+            </div>
+          </div>
+
+          <div class="explorer-grid">
+            <!-- Sidebar Table List -->
+            <div class="content-card explorer-sidebar-card">
+              <div class="explorer-sidebar-head">
+                <strong>Tables in Database</strong>
+                <span class="badge badge-gray" id="tableSidebarCount">0</span>
+              </div>
+              <div id="tableList" class="table-select-list">
+                <span class="loading-text">Loading...</span>
+              </div>
+            </div>
+
+            <!-- Table Main View -->
+            <div class="content-card explorer-main-card">
+              <div class="table-header-bar">
+                <div>
+                  <h2 class="selected-table-title" id="selectedTable">Select a table</h2>
+                  <span class="selected-table-meta" id="tableMetaInfo">Select a table from the list</span>
+                </div>
+                <div id="tableActionGroup" style="display: none;">
+                  <button type="button" class="btn btn-primary btn-sm" onclick="querySelectedTable()">Query in SQL Editor</button>
+                </div>
+              </div>
+
+              <div id="tableDetails">
+                <p class="placeholder-text">Please choose a table from the list on the left.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SQL QUERY EDITOR PAGE -->
+        <section class="page-content hidden" id="sql">
+          <div class="section-header">
+            <div>
+              <h1 class="page-heading">SQL Query Editor</h1>
+              <p class="page-subheading">Execute read-only SQL queries against PostgreSQL capstone_db.</p>
+            </div>
+            <span class="badge badge-warning">Read-Only (SELECT statements only)</span>
+          </div>
+
+          <!-- Preset Queries -->
+          <div class="content-card presets-card">
+            <span class="presets-title">Sample Queries:</span>
+            <div class="presets-list">
+              <button type="button" class="btn btn-preset" data-sql="SELECT * FROM students ORDER BY student_id;" onclick="setQuery('SELECT * FROM students ORDER BY student_id;')">All Students</button>
+              <button type="button" class="btn btn-preset" data-sql="SELECT s.student_id, s.full_name, s.email, d.department_name FROM students s LEFT JOIN departments d ON s.department_id = d.department_id ORDER BY s.student_id;" onclick="setQuery('SELECT s.student_id, s.full_name, s.email, d.department_name FROM students s LEFT JOIN departments d ON s.department_id = d.department_id ORDER BY s.student_id;')">Students with Department</button>
+              <button type="button" class="btn btn-preset" data-sql="SELECT s.full_name, c.course_name, e.enrolled_on FROM enrollments e JOIN students s ON e.student_id = s.student_id JOIN courses c ON e.course_id = c.course_id ORDER BY s.full_name;" onclick="setQuery('SELECT s.full_name, c.course_name, e.enrolled_on FROM enrollments e JOIN students s ON e.student_id = s.student_id JOIN courses c ON e.course_id = c.course_id ORDER BY s.full_name;')">Joined Enrollments</button>
+              <button type="button" class="btn btn-preset" data-sql="SELECT * FROM schema_change_log ORDER BY change_id;" onclick="setQuery('SELECT * FROM schema_change_log ORDER BY change_id;')">Change Log</button>
+              <button type="button" class="btn btn-preset" data-sql="SELECT * FROM schema_migrations ORDER BY version;" onclick="setQuery('SELECT * FROM schema_migrations ORDER BY version;')">Migrations</button>
+            </div>
+          </div>
+
+          <!-- SQL Editor Area -->
+          <div class="content-card">
+            <label for="sqlInput" class="editor-label">Enter SQL Query:</label>
+            <textarea id="sqlInput" class="sql-textarea" rows="5" spellcheck="false">SELECT * FROM students ORDER BY student_id;</textarea>
+            
+            <div class="editor-button-bar">
+              <div class="btn-group-left">
+                <button type="button" class="btn btn-primary" onclick="runSQL()">Execute Query</button>
+                <button type="button" class="btn btn-secondary" onclick="clearSQL()">Clear</button>
+              </div>
+              <span class="editor-status" id="queryStatusBadge">Ready</span>
+            </div>
+
+            <!-- Execution Status Banner -->
+            <div id="queryMessage" class="status-box">Ready to execute query.</div>
+          </div>
+
+          <!-- Query Results -->
+          <div class="content-card">
+            <div class="results-header">
+              <h3 class="card-heading">Query Results</h3>
+              <div class="results-meta">
+                <span id="queryTimingCaption" class="timing-text"></span>
+                <span id="queryResultsCountBadge"></span>
+              </div>
+            </div>
+            <div id="queryResults" class="results-table-wrap">
+              <p class="placeholder-text">Run a query to view results here.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. SCHEMA COMPARISON PAGE -->
+        <section class="page-content hidden" id="schema">
+          <div class="section-header">
+            <div>
+              <h1 class="page-heading">Schema Comparison</h1>
+              <p class="page-subheading">Comparison of the 'students' table structure before and after Version 2 migration.</p>
+            </div>
+          </div>
+
+          <!-- Version 1 vs Version 2 Side by Side -->
+          <div class="grid-2col">
+            <div class="content-card">
+              <div class="card-header-bar">
+                <h3 class="card-heading">Version 1: Baseline Schema</h3>
+                <span class="badge badge-gray">4 Columns</span>
+              </div>
+              <p class="card-text">Initial structure before migration:</p>
+              <div id="v1Columns">
+                <span class="loading-text">Loading V1 columns...</span>
+              </div>
+            </div>
+
+            <div class="content-card">
+              <div class="card-header-bar">
+                <h3 class="card-heading">Version 2: Current Schema</h3>
+                <span class="badge badge-blue">7 Columns</span>
+              </div>
+              <p class="card-text">Current structure with added communication attributes:</p>
+              <div id="v2Columns">
+                <span class="loading-text">Loading V2 columns...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Summary of Schema Evolution -->
+          <div class="content-card">
+            <h3 class="card-heading">Summary of Changes in Version 2</h3>
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Field Added</th>
+                  <th>Data Type</th>
+                  <th>Constraints Added</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>email</code></td>
+                  <td>character varying</td>
+                  <td>UNIQUE, NOT NULL, CHECK (contains '@')</td>
+                  <td>Student institutional email for communication and account identification.</td>
+                </tr>
+                <tr>
+                  <td><code>phone</code></td>
+                  <td>character varying</td>
+                  <td>UNIQUE, NOT NULL</td>
+                  <td>Contact phone number with uniqueness check to prevent duplicate accounts.</td>
+                </tr>
+                <tr>
+                  <td><code>created_at</code></td>
+                  <td>timestamp</td>
+                  <td>DEFAULT CURRENT_TIMESTAMP</td>
+                  <td>Audit timestamp recording when the student profile was registered.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- All Database Columns Catalog -->
+          <div class="content-card">
+            <h3 class="card-heading">All Current Database Columns (capstone_db)</h3>
+            <p class="card-text">Complete catalog of public tables and their columns:</p>
+            <div id="allSchema" class="table-wrap">
+              <span class="loading-text">Loading catalog...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MIGRATION HISTORY PAGE -->
+        <section class="page-content hidden" id="migrations">
+          <div class="section-header">
+            <div>
+              <h1 class="page-heading">Migration History</h1>
+              <p class="page-subheading">Recorded schema migration milestones and detailed DDL change logs from PostgreSQL.</p>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3 class="card-heading">Schema Migration Versions (<code>schema_migrations</code>)</h3>
+            <p class="card-text">High-level migration milestones tracked in the database:</p>
+            <div id="migrationVersions" class="table-wrap">
+              <span class="loading-text">Loading migrations...</span>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h3 class="card-heading">Schema Change Log (<code>schema_change_log</code>)</h3>
+            <p class="card-text">Atomic DDL change operations recorded during schema evolution:</p>
+            <div id="migrationChanges" class="table-wrap">
+              <span class="loading-text">Loading change log...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INTEGRITY CONSTRAINTS PAGE -->
+        <section class="page-content hidden" id="constraints">
+          <div class="section-header">
+            <div>
+              <h1 class="page-heading">Integrity Constraints</h1>
+              <p class="page-subheading">Relational constraints protecting database accuracy, consistency, and validity.</p>
+            </div>
+          </div>
+
+          <!-- Constraint Concepts Explanation -->
+          <div class="content-card">
+            <h3 class="card-heading">Relational Constraint Types Explained</h3>
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Constraint Type</th>
+                  <th>Description</th>
+                  <th>Example in Capstone Database</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>PRIMARY KEY</strong></td>
+                  <td>Uniquely identifies each record in a table. Cannot contain null values.</td>
+                  <td><code>students.student_id</code>, <code>courses.course_id</code></td>
+                </tr>
+                <tr>
+                  <td><strong>FOREIGN KEY</strong></td>
+                  <td>Enforces referential integrity between two tables. Prevents orphaned rows.</td>
+                  <td><code>students.department_id &rarr; departments.department_id</code></td>
+                </tr>
+                <tr>
+                  <td><strong>UNIQUE</strong></td>
+                  <td>Ensures all values in a column are distinct across all records.</td>
+                  <td><code>students.email</code>, <code>students.phone</code></td>
+                </tr>
+                <tr>
+                  <td><strong>CHECK</strong></td>
+                  <td>Validates that column values satisfy a specific boolean condition.</td>
+                  <td><code>age BETWEEN 16 AND 100</code>, <code>email contains '@'</code></td>
+                </tr>
+                <tr>
+                  <td><strong>NOT NULL</strong></td>
+                  <td>Guarantees that a column cannot have an empty or null value.</td>
+                  <td><code>students.full_name</code>, <code>students.email</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Active Constraints List -->
+          <div class="content-card">
+            <h3 class="card-heading">Active Constraints in Database (PostgreSQL)</h3>
+            <p class="card-text">Retrieved dynamically from <code>information_schema.table_constraints</code>:</p>
+            <div id="constraintList" class="table-wrap">
+              <span class="loading-text">Loading constraints...</span>
+            </div>
+          </div>
+
+          <!-- Constraint Validation Demonstration -->
+          <div class="content-card">
+            <h3 class="card-heading">Demonstrated Constraint Validation Tests</h3>
+            <p class="card-text">These examples illustrate how PostgreSQL enforces integrity constraints on student data:</p>
+
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Test Case</th>
+                  <th>Constraint Tested</th>
+                  <th>Test SQL Query</th>
+                  <th>PostgreSQL Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Valid Insertion</strong></td>
+                  <td>All constraints satisfied</td>
+                  <td><code>INSERT INTO students (student_id, full_name, age, department_id, email, phone) VALUES (104, 'Ananya Desai', 21, 1, 'ananya@college.edu', '+919876543210');</code></td>
+                  <td><span class="badge badge-success">SUCCESS</span> Row inserted successfully.</td>
+                </tr>
+                <tr>
+                  <td><strong>Invalid Age Violation</strong></td>
+                  <td><code>students_age_check</code></td>
+                  <td><code>INSERT INTO students (age) VALUES (14);</code></td>
+                  <td><span class="badge badge-danger">REJECTED</span> Violates check constraint: age must be between 16 and 100.</td>
+                </tr>
+                <tr>
+                  <td><strong>Invalid Email Format</strong></td>
+                  <td><code>chk_students_email</code></td>
+                  <td><code>INSERT INTO students (email) VALUES ('invalidemail');</code></td>
+                  <td><span class="badge badge-danger">REJECTED</span> Violates check constraint: missing '@' symbol.</td>
+                </tr>
+                <tr>
+                  <td><strong>Duplicate Email Violation</strong></td>
+                  <td><code>uq_students_email</code></td>
+                  <td><code>INSERT INTO students (email) VALUES ('rahulsharma101@college.edu');</code></td>
+                  <td><span class="badge badge-danger">REJECTED</span> Violates unique constraint: email already exists.</td>
+                </tr>
+                <tr>
+                  <td><strong>Invalid Foreign Key</strong></td>
+                  <td><code>students_department_id_fkey</code></td>
+                  <td><code>INSERT INTO students (department_id) VALUES (999);</code></td>
+                  <td><span class="badge badge-danger">REJECTED</span> Violates foreign key: department 999 does not exist.</td>
+                </tr>
+                <tr>
+                  <td><strong>Missing Mandatory Field</strong></td>
+                  <td><code>NOT NULL</code> (full_name)</td>
+                  <td><code>INSERT INTO students (full_name) VALUES (NULL);</code></td>
+                  <td><span class="badge badge-danger">REJECTED</span> Violates NOT NULL constraint on <code>full_name</code>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Footer -->
+      <footer class="app-footer">
+        <div>Relational Database Schema Evolution and Migration Analysis &bull; DBMS Capstone</div>
+        <div>PostgreSQL 18 &bull; Python Flask &bull; Academic Project</div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Add / Edit Record Modal -->
+  <div class="modal-overlay hidden" id="crudRecordModal" onclick="handleModalOverlayClick(event, 'crudRecordModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="crudModalTitle">Add New Record</h3>
+        <button type="button" class="modal-close" onclick="closeCrudModal()">&times;</button>
+      </div>
+      <form id="crudRecordForm" onsubmit="handleCrudFormSubmit(event)">
+        <div class="modal-body" id="crudModalFormFields">
+          <!-- Dynamically populated fields -->
+        </div>
+        <div id="modalAlert" class="status-box error hidden" style="margin: 0 18px 12px 18px;"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeCrudModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="crudModalSubmitBtn">Save Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay hidden" id="crudDeleteModal" onclick="handleModalOverlayClick(event, 'crudDeleteModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-header" style="background-color: #fef2f2; border-bottom-color: #fee2e2;">
+        <h3 class="modal-title" style="color: #991b1b;">Confirm Record Deletion</h3>
+        <button type="button" class="modal-close" onclick="closeDeleteModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 12px; font-size: 13px; color: #1e293b;">
+          Are you sure you want to permanently delete this record from PostgreSQL database <code>capstone_db</code>?
+        </p>
+        <div id="deleteTargetDetails" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 10px; font-family: monospace; font-size: 12px; margin-bottom: 12px;"></div>
+        <div class="status-box error" style="margin: 0;">
+          <strong>Constraint Safety Notice:</strong> This executes a live SQL <code>DELETE</code> against PostgreSQL. Foreign key constraints will prevent deletion if this record is referenced by another table.
+        </div>
+        <div id="deleteModalAlert" class="status-box error hidden" style="margin-top: 10px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDeleteRecord()">Delete Record</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+// DBMS Capstone Workspace - Interactive Client Logic
+
+const $ = id => document.getElementById(id);
+
+let currentActiveTable = null;
+
+// Secure HTML escaping helper
+function safe(value) {
+  if (value === null || value === undefined) {
+    return '<span class="null-badge">NULL</span>';
+  }
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+// Unified API caller
+async function api(url, options = {}) {
+  try {
+    const res = await fetch(url, options);
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || data.message || `HTTP ${res.status}`);
+    }
+    return data;
+  } catch (err) {
+    console.error(`API Error on ${url}:`, err);
+    throw err;
+  }
+}
+
+// Page Navigation Handler
+function showPage(name) {
+  // Hide all view sections
+  document.querySelectorAll(".page-view").forEach(p => p.classList.add("hidden"));
+  
+  // Show target page
+  const target = $(name);
+  if (target) {
+    target.classList.remove("hidden");
+  }
+
+  // Update navigation items active state
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.page === name);
+  });
+
+  // Update Topbar Title
+  const titles = {
+    overview: "Overview",
+    tables: "Tables Explorer",
+    sql: "SQL Query Editor",
+    schema: "Schema Comparison",
+    migrations: "Migration History",
+    constraints: "Integrity Constraints"
+  };
+  if ($("pageTitle")) {
+    $("pageTitle").textContent = titles[name] || "Dashboard";
+  }
+
+  // Lazy-load data when page is activated
+  if (name === "overview") loadDashboard();
+  if (name === "tables" && !currentActiveTable) loadTables();
+  if (name === "schema") loadSchema();
+  if (name === "migrations") loadMigrations();
+  if (name === "constraints") loadConstraints();
+
+  // Scroll to top of viewport
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Initialize Navigation Event Listeners
+document.querySelectorAll(".nav-item").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+    if (page) showPage(page);
+  });
+});
+
+// Render Dynamic Table HTML
+function renderTable(columns, rows, codeColIndex = -1) {
+  if (!columns || !columns.length) {
+    return `<div class="empty-state"><p class="empty-text">No records found.</p></div>`;
+  }
+  
+  const ths = columns.map(c => `<th>${safe(c)}</th>`).join("");
+  const trs = rows.map(row => {
+    const tds = row.map((val, idx) => {
+      const isCode = idx === codeColIndex ? " code-col" : "";
+      return `<td class="${isCode}">${safe(val)}</td>`;
+    }).join("");
+    return `<tr>${tds}</tr>`;
+  }).join("");
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>${ths}</tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+// 1. Dashboard Overview Loader
+async function loadDashboard() {
+  try {
+    const data = await api("/api/dashboard");
+    
+    // Stats
+    if ($("tablesCount")) $("tablesCount").textContent = data.tables ?? 0;
+    if ($("studentsCount")) $("studentsCount").textContent = data.students ?? 0;
+    if ($("coursesCount")) $("coursesCount").textContent = data.courses ?? 0;
+    if ($("enrollmentsCount")) $("enrollmentsCount").textContent = data.enrollments ?? 0;
+
+    // Database details
+    if (data.pg_version) {
+      if ($("sidebarDbEngine")) $("sidebarDbEngine").textContent = data.pg_version;
+      if ($("metaPgVersion")) $("metaPgVersion").textContent = data.pg_version;
+    }
+    if (data.database_name) {
+      if ($("sidebarDbName")) $("sidebarDbName").textContent = `${data.database_name} • localhost`;
+      if ($("metaDbName")) $("metaDbName").textContent = data.database_name;
+    }
+    if (data.current_version) {
+      if ($("metaSchemaVersion")) $("metaSchemaVersion").textContent = `Version ${data.current_version} (Applied)`;
+      if ($("topbarVersion")) $("topbarVersion").textContent = `Schema V${data.current_version}`;
+    }
+
+    // Load Quick Table Access Chips
+    const tables = await api("/api/tables");
+    if ($("tableQuickList")) {
+      $("tableQuickList").innerHTML = tables.map(t => `
+        <button class="quick-chip" onclick="showPage('tables'); loadTable('${safe(t)}')">
+          <svg style="width:14px;height:14px;opacity:0.8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+          <span>${safe(t)}</span>
+        </button>
+      `).join("");
+    }
+  } catch (err) {
+    console.error("Dashboard metric load failure:", err);
+    if ($("tableQuickList")) {
+      $("tableQuickList").innerHTML = `<div class="query-message-box error">Database communication error: ${safe(err.message)}</div>`;
+    }
+  }
+}
+
+// 2. Tables Explorer Loader
+async function loadTables() {
+  try {
+    const tables = await api("/api/tables");
+    if ($("tableSidebarCount")) $("tableSidebarCount").textContent = tables.length;
+    
+    if ($("tableList")) {
+      $("tableList").innerHTML = tables.map(name => `
+        <button class="table-choice-btn ${currentActiveTable === name ? 'active' : ''}" id="btn-table-${safe(name)}" onclick="loadTable('${safe(name)}')">
+          <span>${safe(name)}</span>
+          <svg style="width:12px;height:12px;opacity:0.5;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      `).join("");
+    }
+
+    // Auto-select students or first table if none active
+    if (!currentActiveTable && tables.length > 0) {
+      const defaultTable = tables.includes("students") ? "students" : tables[0];
+      loadTable(defaultTable);
+    }
+  } catch (err) {
+    if ($("tableList")) {
+      $("tableList").innerHTML = `<div class="query-message-box error">${safe(err.message)}</div>`;
+    }
+  }
+}
+
+async function loadTable(tableName) {
+  currentActiveTable = tableName;
+
+  // Highlight active in sidebar list
+  document.querySelectorAll(".table-choice-btn").forEach(btn => btn.classList.remove("active"));
+  const activeBtn = $(`btn-table-${tableName}`);
+  if (activeBtn) activeBtn.classList.add("active");
+
+  if ($("selectedTable")) $("selectedTable").textContent = tableName;
+  if ($("tableActionGroup")) $("tableActionGroup").style.display = "inline-flex";
+
+  if ($("tableDetails")) {
+    $("tableDetails").innerHTML = `<div class="loading-state">Loading table specification and records for '${safe(tableName)}'...</div>`;
+  }
+
+  try {
+    const data = await api(`/api/table/${encodeURIComponent(tableName)}`);
+    
+    if ($("tableMetaInfo")) {
+      $("tableMetaInfo").textContent = `${data.total_rows} total row(s) in PostgreSQL • ${data.columns.length} column(s)`;
+    }
+
+    // 1. Column Specifications
+    const colRows = data.columns.map(c => [
+      c.column_name,
+      c.data_type,
+      c.is_nullable === "YES" ? "Nullable" : "NOT NULL",
+      c.column_default || "—"
+    ]);
+    const columnsHtml = renderTable(["Column Name", "Data Type", "Nullability", "Default"], colRows, 0);
+
+    // 2. Constraints Specific to this Table
+    let constraintsHtml = "";
+    if (data.constraints && data.constraints.length > 0) {
+      const cRows = data.constraints.map(c => {
+        let details = "—";
+        if (c.constraint_type === "FOREIGN KEY") {
+          details = `References ${c.foreign_table}.${c.foreign_column}`;
+        } else if (c.constraint_type === "CHECK") {
+          details = c.check_clause || "Value check";
+        } else if (c.constraint_type === "PRIMARY KEY") {
+          details = `Primary Key on (${c.column_name})`;
+        } else if (c.constraint_type === "UNIQUE") {
+          details = `Unique index on (${c.column_name})`;
+        }
+        return [c.constraint_name, c.constraint_type, c.column_name || "—", details];
+      });
+      constraintsHtml = `
+        <div class="section-subhead">
+          <span>Table Constraints (${data.constraints.length})</span>
+        </div>
+        ${renderTable(["Constraint Name", "Type", "Column", "Details"], cRows, 0)}
+      `;
+    }
+
+    // 3. Data Records
+    const colNames = data.columns.map(c => c.column_name);
+    const dataRows = data.rows.map(row => colNames.map(col => row[col]));
+    const recordsHtml = `
+      <div class="section-subhead">
+        <span>Stored Records (Showing up to 100 rows)</span>
+        <span class="chip-sm">${data.rows.length} of ${data.total_rows} rows</span>
+      </div>
+      ${renderTable(colNames, dataRows)}
+    `;
+
+    if ($("tableDetails")) {
+      $("tableDetails").innerHTML = `
+        <div class="section-subhead">
+          <span>Schema Column Definition</span>
+          <span class="chip-sm">${data.columns.length} columns</span>
+        </div>
+        ${columnsHtml}
+        ${constraintsHtml}
+        ${recordsHtml}
+      `;
+    }
+  } catch (err) {
+    if ($("tableDetails")) {
+      $("tableDetails").innerHTML = `<div class="query-message-box error">Error loading table: ${safe(err.message)}</div>`;
+    }
+  }
+}
+
+function querySelectedTable() {
+  if (!currentActiveTable) return;
+  setQuery(`SELECT * FROM ${currentActiveTable} LIMIT 50;`);
+  showPage("sql");
+}
+
+// 3. SQL Query Editor
+function setQuery(sql) {
+  if ($("sqlInput")) {
+    $("sqlInput").value = sql;
+    $("sqlInput").focus();
+  }
+}
+
+function clearSQL() {
+  if ($("sqlInput")) $("sqlInput").value = "";
+  if ($("queryResults")) $("queryResults").innerHTML = "";
+  if ($("queryMessage")) {
+    $("queryMessage").className = "query-message-box";
+    $("queryMessage").textContent = "Editor cleared. Enter a SELECT statement.";
+  }
+  if ($("queryStatusBadge")) $("queryStatusBadge").textContent = "Awaiting query";
+  if ($("queryResultsCountBadge")) $("queryResultsCountBadge").innerHTML = "";
+}
+
+async function runSQL() {
+  const sql = ($("sqlInput") ? $("sqlInput").value : "").trim();
+  if (!sql) {
+    if ($("queryMessage")) {
+      $("queryMessage").className = "query-message-box error";
+      $("queryMessage").textContent = "Please enter a SQL query to execute.";
+    }
+    return;
+  }
+
+  if ($("queryMessage")) {
+    $("queryMessage").className = "query-message-box";
+    $("queryMessage").textContent = "Executing query against capstone_db...";
+  }
+  if ($("queryStatusBadge")) $("queryStatusBadge").textContent = "Executing...";
+
+  try {
+    const data = await api("/api/query", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sql })
+    });
+
+    const countText = `${data.count} row(s) returned`;
+    const limitNotice = data.limited ? " • Display limited to 200 rows" : "";
+    const timeNotice = data.time_ms ? ` • Execution time: ${data.time_ms} ms` : "";
+
+    if ($("queryMessage")) {
+      $("queryMessage").className = "query-message-box success";
+      $("queryMessage").textContent = `Query executed successfully: ${countText}${limitNotice}${timeNotice}`;
+    }
+
+    if ($("queryStatusBadge")) {
+      $("queryStatusBadge").textContent = `${data.count} rows (${data.time_ms} ms)`;
+    }
+
+    if ($("queryTimingCaption")) {
+      $("queryTimingCaption").textContent = `Retrieved in ${data.time_ms} ms from PostgreSQL`;
+    }
+
+    if ($("queryResultsCountBadge")) {
+      $("queryResultsCountBadge").innerHTML = `<span class="chip chip-success">${data.count} ROWS</span>`;
+    }
+
+    if ($("queryResults")) {
+      $("queryResults").innerHTML = renderTable(data.columns, data.rows);
+    }
+  } catch (err) {
+    if ($("queryMessage")) {
+      $("queryMessage").className = "query-message-box error";
+      $("queryMessage").textContent = `PostgreSQL Execution Error: ${err.message}`;
+    }
+    if ($("queryStatusBadge")) $("queryStatusBadge").textContent = "Execution Failed";
+    if ($("queryResults")) $("queryResults").innerHTML = "";
+    if ($("queryResultsCountBadge")) $("queryResultsCountBadge").innerHTML = `<span class="chip chip-warning">ERROR</span>`;
+  }
+}
+
+// 4. Schema Comparison Loader
+async function loadSchema() {
+  try {
+    const data = await api("/api/schema");
+
+    // Version 1 Columns
+    if ($("v1Columns")) {
+      $("v1Columns").innerHTML = Object.entries(data.students_v1).map(([name, type]) => `
+        <div class="schema-col-item">
+          <div class="col-item-left">
+            <span class="col-item-name">${safe(name)}</span>
+            <span class="col-item-type">${safe(type)}</span>
+          </div>
+          <span class="col-tag existing">Baseline V1</span>
+        </div>
+      `).join("");
+    }
+
+    // Version 2 Columns
+    if ($("v2Columns")) {
+      $("v2Columns").innerHTML = data.students_current.map(c => {
+        const isAdded = c.status.includes("Added");
+        return `
+          <div class="schema-col-item ${isAdded ? 'is-added' : ''}">
+            <div class="col-item-left">
+              <span class="col-item-name">${safe(c.name)}</span>
+              <span class="col-item-type">${safe(c.type)}</span>
+            </div>
+            <span class="col-tag ${isAdded ? 'added' : 'existing'}">
+              ${isAdded ? '+ Added in V2' : 'Existing in V1'}
+            </span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // All Database Columns Catalog
+    if ($("allSchema")) {
+      const rows = data.columns.map(c => [
+        c.table_name,
+        c.column_name,
+        c.data_type,
+        c.is_nullable === "YES" ? "Nullable" : "NOT NULL",
+        c.column_default || "—"
+      ]);
+      $("allSchema").innerHTML = renderTable(["Table", "Column", "Data Type", "Nullability", "Default"], rows, 1);
+    }
+  } catch (err) {
+    console.error("Schema load failure:", err);
+    if ($("allSchema")) {
+      $("allSchema").innerHTML = `<div class="query-message-box error">${safe(err.message)}</div>`;
+    }
+  }
+}
+
+// 5. Migration History Loader
+async function loadMigrations() {
+  try {
+    const data = await api("/api/migrations");
+
+    // Formal Schema Versions
+    if ($("migrationVersions")) {
+      if (data.versions && data.versions.length > 0) {
+        const rows = data.versions.map(v => [
+          `v${v.version}`,
+          v.description,
+          v.applied_at
+        ]);
+        $("migrationVersions").innerHTML = renderTable(["Version Milestone", "Migration Description", "Applied Timestamp"], rows, 0);
+      } else {
+        $("migrationVersions").innerHTML = `<p class="empty-text">No migration records logged.</p>`;
+      }
+    }
+
+    // Granular Change Log
+    if ($("migrationChanges")) {
+      if (data.changes && data.changes.length > 0) {
+        const rows = data.changes.map(c => [
+          c.change_id,
+          `v${c.version}`,
+          c.table_name,
+          `<span class="chip-sm ${c.change_type.includes('CONSTRAINT') ? 'chip-sm-blue' : ''}">${safe(c.change_type)}</span>`,
+          c.change_description,
+          c.changed_at
+        ]);
+        // Table with raw HTML in columns: we custom render to keep badge formatting
+        const ths = ["ID", "Version", "Relation", "Change Type", "Operation Description", "Timestamp"].map(h => `<th>${h}</th>`).join("");
+        const trs = rows.map(r => `
+          <tr>
+            <td class="code-col">${r[0]}</td>
+            <td><strong>${r[1]}</strong></td>
+            <td class="code-col">${r[2]}</td>
+            <td>${r[3]}</td>
+            <td>${r[4]}</td>
+            <td style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);">${r[5]}</td>
+          </tr>
+        `).join("");
+        $("migrationChanges").innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${ths}</tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        $("migrationChanges").innerHTML = `<p class="empty-text">No schema change log records found.</p>`;
+      }
+    }
+  } catch (err) {
+    console.error("Migration load failure:", err);
+    if ($("migrationVersions")) {
+      $("migrationVersions").innerHTML = `<div class="query-message-box error">${safe(err.message)}</div>`;
+    }
+  }
+}
+
+// 6. Integrity Constraints Loader
+async function loadConstraints() {
+  try {
+    const data = await api("/api/constraints");
+    if ($("constraintList")) {
+      if (data && data.length > 0) {
+        const ths = ["Relation", "Constraint Name", "Type", "Enforced Column", "Relational Rule & Explanation"].map(h => `<th>${h}</th>`).join("");
+        const trs = data.map(c => {
+          let badgeClass = "primary";
+          if (c.constraint_type === "FOREIGN KEY") badgeClass = "foreign";
+          if (c.constraint_type === "UNIQUE") badgeClass = "unique";
+          if (c.constraint_type === "CHECK") badgeClass = "check";
+
+          return `
+            <tr>
+              <td class="code-col"><strong>${safe(c.table_name)}</strong></td>
+              <td class="code-col">${safe(c.constraint_name)}</td>
+              <td><span class="cdef-badge ${badgeClass}">${safe(c.constraint_type)}</span></td>
+              <td class="code-col">${safe(c.column_name || "—")}</td>
+              <td><span style="font-size:12px;color:var(--text-muted);">${safe(c.explanation)}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        $("constraintList").innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${ths}</tr></thead>
+              <tbody>${trs}</tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        $("constraintList").innerHTML = `<p class="empty-text">No constraints found.</p>`;
+      }
+    }
+  } catch (err) {
+    console.error("Constraints load failure:", err);
+    if ($("constraintList")) {
+      $("constraintList").innerHTML = `<div class="query-message-box error">${safe(err.message)}</div>`;
+    }
+  }
+}
+
+// Initial bootstrap on DOM ready
+document.addEventListener("DOMContentLoaded", () => {
+  loadDashboard();
+});
+
+// Run immediate load if already parsed
+loadDashboard();

@@ -1,0 +1,172 @@
+
+const $ = id => document.getElementById(id);
+
+async function api(url, options = {}) {
+  const response = await fetch(url, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || data.message || "Request failed");
+  return data;
+}
+
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
+  $(name).classList.remove("hidden");
+  document.querySelectorAll(".nav").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === name)
+  );
+  const titles = {
+    overview: "Overview", tables: "Tables Explorer", sql: "SQL Query Editor",
+    schema: "Schema Comparison", migrations: "Migration History",
+    constraints: "Integrity Constraints"
+  };
+  $("pageTitle").textContent = titles[name];
+  if (name === "tables") loadTables();
+  if (name === "schema") loadSchema();
+  if (name === "migrations") loadMigrations();
+  if (name === "constraints") loadConstraints();
+}
+
+document.querySelectorAll(".nav").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+function renderTable(columns, rows) {
+  if (!columns.length) return "<p class='muted'>No data available.</p>";
+  return `<div class="table-wrap"><table><thead><tr>
+    ${columns.map(c => `<th>${safe(c)}</th>`).join("")}
+    </tr></thead><tbody>
+    ${rows.map(row => `<tr>${row.map(v => `<td>${safe(v)}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+async function loadDashboard() {
+  try {
+    const data = await api("/api/dashboard");
+    $("tablesCount").textContent = data.tables;
+    $("studentsCount").textContent = data.students;
+    $("coursesCount").textContent = data.courses;
+    $("enrollmentsCount").textContent = data.enrollments;
+    const names = await api("/api/tables");
+    $("tableQuickList").innerHTML = names.map(name =>
+      `<button class="quick-item" onclick="showPage('tables');loadTable('${safe(name)}')">▤ ${safe(name)}</button>`
+    ).join("");
+  } catch (error) {
+    $("tableQuickList").textContent = error.message;
+  }
+}
+
+async function loadTables() {
+  try {
+    const names = await api("/api/tables");
+    $("tableList").innerHTML = names.map(name =>
+      `<button class="table-choice" onclick="loadTable('${safe(name)}')">▤ &nbsp; ${safe(name)}</button>`
+    ).join("");
+  } catch (error) {
+    $("tableList").textContent = error.message;
+  }
+}
+
+async function loadTable(name) {
+  try {
+    const data = await api("/api/table/" + encodeURIComponent(name));
+    $("selectedTable").textContent = name;
+    const columnRows = data.columns.map(c =>
+      [c.column_name, c.data_type, c.is_nullable, c.column_default || "—"]
+    );
+    const columnTable = renderTable(
+      ["Column", "Data type", "Nullable", "Default"], columnRows
+    );
+    const rowColumns = data.columns.map(c => c.column_name);
+    const rowData = data.rows.map(row => rowColumns.map(c => row[c]));
+    $("tableDetails").innerHTML =
+      `<h4>Columns</h4>${columnTable}<h4>Records (maximum 100)</h4>` +
+      renderTable(rowColumns, rowData);
+  } catch (error) {
+    $("tableDetails").textContent = error.message;
+  }
+}
+
+async function runSQL() {
+  const sql = $("sqlInput").value;
+  $("queryMessage").textContent = "Executing query...";
+  $("queryResults").innerHTML = "";
+  try {
+    const data = await api("/api/query", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({sql})
+    });
+    $("queryMessage").textContent =
+      `Success · ${data.count} row(s) returned` +
+      (data.limited ? " · Display limited to 200 rows" : "");
+    $("queryResults").innerHTML = renderTable(data.columns, data.rows);
+  } catch (error) {
+    $("queryMessage").textContent = "Query error: " + error.message;
+  }
+}
+
+async function loadSchema() {
+  try {
+    const data = await api("/api/schema");
+    $("v1Columns").innerHTML = Object.entries(data.students_v1).map(([name, type]) =>
+      `<div class="schema-column"><strong>${safe(name)}</strong><span>${safe(type)}</span></div>`
+    ).join("");
+
+    $("v2Columns").innerHTML = data.students_current.map(c =>
+      `<div class="schema-column"><strong>${safe(c.name)}</strong>
+      <span class="${c.status.includes('Added') ? 'added' : 'existing'}">
+      ${safe(c.status)} · ${safe(c.type)}</span></div>`
+    ).join("");
+
+    $("allSchema").innerHTML = renderTable(
+      ["Table", "Column", "Type", "Nullable"],
+      data.columns.map(c => [c.table_name, c.column_name, c.data_type, c.is_nullable])
+    );
+  } catch (error) {
+    $("allSchema").textContent = error.message;
+  }
+}
+
+async function loadMigrations() {
+  try {
+    const data = await api("/api/migrations");
+    const versions = data.versions;
+    $("migrationVersions").innerHTML = versions.length
+      ? renderTable(
+          ["Version", "Description", "Installed On"],
+          versions.map(v => Object.values(v))
+        )
+      : "<p class='muted'>No migration version records found.</p>";
+
+    const changes = data.changes;
+    $("migrationChanges").innerHTML = changes.length
+      ? renderTable(Object.keys(changes[0]), changes.map(c => Object.values(c)))
+      : "<p class='muted'>No schema change records found.</p>";
+  } catch (error) {
+    $("migrationVersions").textContent =
+      "Migration data unavailable: " + error.message;
+    $("migrationChanges").textContent =
+      "Check the migration tracking table structure in the database.";
+  }
+}
+
+async function loadConstraints() {
+  try {
+    const data = await api("/api/constraints");
+    $("constraintList").innerHTML = renderTable(
+      ["Table", "Constraint", "Type"],
+      data.map(c => [c.table_name, c.constraint_name, c.constraint_type])
+    );
+  } catch (error) {
+    $("constraintList").textContent = error.message;
+  }
+}
+
+loadDashboard();

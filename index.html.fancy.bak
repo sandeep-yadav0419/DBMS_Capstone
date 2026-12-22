@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DBMS Capstone | Relational Database Schema Evolution</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+          </svg>
+        </div>
+        <div class="brand-info">
+          <span class="brand-title">DBMS Studio</span>
+          <span class="brand-subtitle">CAPSTONE WORKSPACE</span>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-group-label">WORKSPACE</span>
+        <button class="nav-item active" data-page="overview">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-page="tables">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+          <span>Tables Explorer</span>
+        </button>
+        <button class="nav-item" data-page="sql">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span>SQL Query Editor</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <span class="nav-group-label">DATABASE TOOLS</span>
+        <button class="nav-item" data-page="schema">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+          <span>Schema Comparison</span>
+        </button>
+        <button class="nav-item" data-page="migrations">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Migration History</span>
+        </button>
+        <button class="nav-item" data-page="constraints">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>Integrity Constraints</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="server-status-card">
+          <div class="status-indicator">
+            <span class="status-pulse-dot"></span>
+            <span class="status-text" id="sidebarDbStatus">Connected</span>
+          </div>
+          <div class="server-meta">
+            <strong id="sidebarDbEngine">PostgreSQL 18</strong>
+            <small id="sidebarDbName">capstone_db &bull; localhost</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span class="crumb-root">Capstone Workspace</span>
+          <span class="crumb-separator">/</span>
+          <span class="crumb-current" id="pageTitle">Overview</span>
+        </div>
+        <div class="topbar-actions">
+          <div class="connection-pill">
+            <span class="status-dot"></span>
+            <span id="topbarStatus">Database Connected</span>
+          </div>
+          <span class="schema-badge" id="topbarVersion">Schema V2</span>
+        </div>
+      </header>
+
+      <!-- Content Container -->
+      <div class="content-viewport">
+        <!-- 1. OVERVIEW PAGE -->
+        <section class="page-view" id="overview">
+          <div class="view-header">
+            <div>
+              <span class="section-tag">DATABASE MANAGEMENT SYSTEM</span>
+              <h1 class="view-title">Project Overview</h1>
+              <p class="view-subtitle">Relational Database Schema Evolution and Migration Analysis Using SQL and Integrity Constraints</p>
+            </div>
+            <button class="btn btn-secondary" onclick="loadDashboard()">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              <span>Refresh Metrics</span>
+            </button>
+          </div>
+
+          <!-- Stat Cards -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">DATABASE TABLES</span>
+                <div class="stat-icon-wrap blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                </div>
+              </div>
+              <div class="stat-value" id="tablesCount">—</div>
+              <div class="stat-footer">Public schema tables</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">TOTAL STUDENTS</span>
+                <div class="stat-icon-wrap emerald">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+              </div>
+              <div class="stat-value" id="studentsCount">—</div>
+              <div class="stat-footer">Registered student records</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">TOTAL COURSES</span>
+                <div class="stat-icon-wrap amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                </div>
+              </div>
+              <div class="stat-value" id="coursesCount">—</div>
+              <div class="stat-footer">Offered academic courses</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-header">
+                <span class="stat-label">TOTAL ENROLLMENTS</span>
+                <div class="stat-icon-wrap purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+                </div>
+              </div>
+              <div class="stat-value" id="enrollmentsCount">—</div>
+              <div class="stat-footer">Active course enrollments</div>
+            </div>
+          </div>
+
+          <!-- Overview Panels Grid -->
+          <div class="card-grid two-column">
+            <!-- Project Information Panel -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <h3 class="panel-title">Project Architecture</h3>
+                  <span class="panel-caption">Capstone research & practical system</span>
+                </div>
+                <span class="chip chip-success">ACTIVE &bull; CONNECTED</span>
+              </div>
+              <p class="panel-description">
+                This project investigates relational database schema evolution and migration strategies. It examines how relational schemas evolve over time to meet expanding domain requirements while rigorously maintaining backward compatibility, data consistency, and constraints.
+              </p>
+              <div class="metadata-list">
+                <div class="metadata-row">
+                  <span class="metadata-key">RDBMS Engine</span>
+                  <span class="metadata-val" id="metaPgVersion">PostgreSQL 18</span>
+                </div>
+                <div class="metadata-row">
+                  <span class="metadata-key">Database Name</span>
+                  <span class="metadata-val code-text" id="metaDbName">capstone_db</span>
+                </div>
+                <div class="metadata-row">
+                  <span class="metadata-key">Active Schema</span>
+                  <span class="metadata-val code-text">public</span>
+                </div>
+                <div class="metadata-row">
+                  <span class="metadata-key">Application Stack</span>
+                  <span class="metadata-val">Python 3 + Flask + Psycopg 3</span>
+                </div>
+                <div class="metadata-row">
+                  <span class="metadata-key">Current Schema Version</span>
+                  <span class="metadata-val" id="metaSchemaVersion">Version 2 (Applied)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Schema Evolution Overview Panel -->
+            <div class="panel">
+              <div class="panel-header">
+                <div class="panel-title-wrap">
+                  <h3 class="panel-title">Schema Evolution Milestones</h3>
+                  <span class="panel-caption">Progression of relational structures</span>
+                </div>
+                <span class="chip chip-blue">STAGE: V2 CURRENT</span>
+              </div>
+
+              <div class="timeline">
+                <div class="timeline-step">
+                  <div class="timeline-marker">1</div>
+                  <div class="timeline-body">
+                    <div class="timeline-head">
+                      <strong>Version 1: Baseline Relational Model</strong>
+                      <span class="chip-sm">V1 INITIAL</span>
+                    </div>
+                    <p class="timeline-desc">
+                      Established core entities: <code class="inline-code">students</code>, <code class="inline-code">departments</code>, <code class="inline-code">courses</code>, and <code class="inline-code">enrollments</code> with primary keys and foreign keys.
+                    </p>
+                    <div class="timeline-tags">
+                      <span class="tag-pill">student_id</span>
+                      <span class="tag-pill">full_name</span>
+                      <span class="tag-pill">age</span>
+                      <span class="tag-pill">department_id</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="timeline-connector"></div>
+
+                <div class="timeline-step">
+                  <div class="timeline-marker active">2</div>
+                  <div class="timeline-body">
+                    <div class="timeline-head">
+                      <strong>Version 2: Extended Schema & Strict Constraints</strong>
+                      <span class="chip-sm chip-sm-blue">V2 CURRENT</span>
+                    </div>
+                    <p class="timeline-desc">
+                      Safely expanded <code class="inline-code">students</code> schema with communication attributes and integrity constraints without data loss.
+                    </p>
+                    <div class="timeline-tags">
+                      <span class="tag-pill added">+ email (UNIQUE, CHECK)</span>
+                      <span class="tag-pill added">+ phone (UNIQUE, NOT NULL)</span>
+                      <span class="tag-pill added">+ created_at (TIMESTAMP)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-cta">
+                <button class="btn btn-ghost" onclick="showPage('schema')">
+                  <span>Inspect Detailed Schema Comparison &rarr;</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Access Tables Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Database Tables Catalog</h3>
+                <span class="panel-caption">Select any relation to view live structure and records</span>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="showPage('tables')">Open Explorer &rarr;</button>
+            </div>
+            <div id="tableQuickList" class="quick-chips-grid">
+              <div class="loading-state">Loading relational tables...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TABLES EXPLORER PAGE -->
+        <section class="page-view hidden" id="tables">
+          <div class="view-header">
+            <div>
+              <span class="section-tag">DATABASE STRUCTURE &amp; DATA</span>
+              <h1 class="view-title">Tables Explorer</h1>
+              <p class="view-subtitle">Inspect relational schemas, column constraints, and stored records in capstone_db</p>
+            </div>
+          </div>
+
+          <div class="explorer-layout">
+            <!-- Sidebar Table Selector -->
+            <div class="explorer-sidebar">
+              <div class="explorer-sidebar-header">
+                <span>PUBLIC RELATIONS</span>
+                <span class="counter-badge" id="tableSidebarCount">0</span>
+              </div>
+              <div id="tableList" class="table-nav-list">
+                <div class="loading-state">Loading relations...</div>
+              </div>
+            </div>
+
+            <!-- Table Main View -->
+            <div class="explorer-detail">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="table-active-header">
+                    <div class="table-active-icon">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                    </div>
+                    <div>
+                      <h2 class="table-active-title" id="selectedTable">Select a table</h2>
+                      <span class="table-active-meta" id="tableMetaInfo">Choose a relation from the left to view structure and records</span>
+                    </div>
+                  </div>
+                  <div class="table-actions-group" id="tableActionGroup" style="display: none;">
+                    <button class="btn btn-sm btn-secondary" onclick="querySelectedTable()">
+                      <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                      <span>Query Table</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="tableDetails">
+                  <div class="empty-state">
+                    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    <p class="empty-text">Select a table from the catalog to view its schema, constraints, and data.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SQL QUERY EDITOR PAGE -->
+        <section class="page-view hidden" id="sql">
+          <div class="view-header">
+            <div>
+              <span class="section-tag">QUERY WORKSPACE</span>
+              <h1 class="view-title">SQL Query Editor</h1>
+              <p class="view-subtitle">Execute read-only SQL queries against PostgreSQL capstone_db with real-time feedback</p>
+            </div>
+            <span class="chip chip-warning">READ-ONLY SAFEGUARD ACTIVE</span>
+          </div>
+
+          <!-- Presets Bar -->
+          <div class="panel query-presets-panel">
+            <div class="presets-label">QUICK TEMPLATES:</div>
+            <div class="presets-buttons">
+              <button class="preset-btn" onclick="setQuery('SELECT * FROM students ORDER BY student_id;')">All Students</button>
+              <button class="preset-btn" onclick="setQuery('SELECT s.student_id, s.full_name, s.email, d.department_name\nFROM students s\nLEFT JOIN departments d ON s.department_id = d.department_id\nORDER BY s.student_id;')">Students with Departments</button>
+              <button class="preset-btn" onclick="setQuery('SELECT s.full_name, c.course_name, e.enrolled_on\nFROM enrollments e\nJOIN students s ON e.student_id = s.student_id\nJOIN courses c ON e.course_id = c.course_id\nORDER BY s.full_name;')">Enrollments Joined</button>
+              <button class="preset-btn" onclick="setQuery('SELECT * FROM schema_change_log ORDER BY change_id;')">Schema Change Log</button>
+              <button class="preset-btn" onclick="setQuery('SELECT * FROM schema_migrations ORDER BY version;')">Migration History</button>
+            </div>
+          </div>
+
+          <!-- SQL Editor Area -->
+          <div class="panel">
+            <div class="editor-topbar">
+              <div class="editor-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span class="editor-filename">capstone_db &bull; query.sql</span>
+              </div>
+              <div class="editor-shortcuts">Only SELECT statements allowed</div>
+            </div>
+
+            <textarea id="sqlInput" class="sql-code-area" spellcheck="false" placeholder="Write your SQL SELECT query here...">SELECT * FROM students ORDER BY student_id;</textarea>
+
+            <div class="editor-footer">
+              <div class="editor-buttons-left">
+                <button class="btn btn-primary" onclick="runSQL()">
+                  <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                  <span>Execute Query</span>
+                </button>
+                <button class="btn btn-secondary" onclick="clearSQL()">Clear</button>
+              </div>
+              <div class="editor-info-right" id="queryStatusBadge">Ready for execution</div>
+            </div>
+          </div>
+
+          <!-- Query Results View -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Query Results</h3>
+                <span class="panel-caption" id="queryTimingCaption">Execute a query to inspect live records</span>
+              </div>
+              <div id="queryResultsCountBadge"></div>
+            </div>
+            <div id="queryMessage" class="query-message-box">Ready to execute query.</div>
+            <div id="queryResults" class="results-table-container"></div>
+          </div>
+        </section>
+
+        <!-- 4. SCHEMA COMPARISON PAGE -->
+        <section class="page-view hidden" id="schema">
+          <div class="view-header">
+            <div>
+              <span class="section-tag">SCHEMA EVOLUTION ANALYSIS</span>
+              <h1 class="view-title">Schema Comparison (V1 vs V2)</h1>
+              <p class="view-subtitle">Detailed structural comparison of the 'students' relation before and after migration</p>
+            </div>
+          </div>
+
+          <!-- Version 1 vs Version 2 Comparison Grid -->
+          <div class="card-grid two-column">
+            <!-- Version 1 Panel -->
+            <div class="panel version-card">
+              <div class="panel-header">
+                <div>
+                  <div class="version-badge-wrap">
+                    <span class="version-badge v1">V1</span>
+                    <h3 class="panel-title">Initial Baseline Schema</h3>
+                  </div>
+                  <span class="panel-caption">Original 4-column relational model</span>
+                </div>
+                <span class="chip">LEGACY BASELINE</span>
+              </div>
+              <p class="panel-description">
+                The baseline Version 1 schema contained core student identity information without formal contact validation or auditing attributes.
+              </p>
+              <div class="schema-columns-list" id="v1Columns">
+                <div class="loading-state">Loading V1 schema...</div>
+              </div>
+              <div class="schema-card-footer">
+                <span class="text-muted">Total Columns: <strong>4</strong> &bull; Baseline Constraints: PK, FK</span>
+              </div>
+            </div>
+
+            <!-- Version 2 Panel -->
+            <div class="panel version-card v2-active">
+              <div class="panel-header">
+                <div>
+                  <div class="version-badge-wrap">
+                    <span class="version-badge v2">V2</span>
+                    <h3 class="panel-title">Current Extended Schema</h3>
+                  </div>
+                  <span class="panel-caption">Migrated 7-column model with integrity constraints</span>
+                </div>
+                <span class="chip chip-blue">CURRENT ACTIVE</span>
+              </div>
+              <p class="panel-description">
+                Version 2 added verified communication channels (<code class="inline-code">email</code>, <code class="inline-code">phone</code>) and auditing timestamp (<code class="inline-code">created_at</code>) along with UNIQUE and CHECK constraints.
+              </p>
+              <div class="schema-columns-list" id="v2Columns">
+                <div class="loading-state">Loading V2 schema...</div>
+              </div>
+              <div class="schema-card-footer">
+                <span class="text-muted">Total Columns: <strong>7</strong> &bull; Added: <strong>3 Columns</strong> + 4 Constraints</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Migration Impact Summary -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Migration Impact &amp; Integrity Analysis</h3>
+                <span class="panel-caption">Changes executed during Schema Migration Version 2</span>
+              </div>
+            </div>
+            <div class="card-grid three-column">
+              <div class="feature-card">
+                <div class="feature-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </div>
+                <h4>Column Expansion</h4>
+                <p>Introduced <code class="inline-code">email</code>, <code class="inline-code">phone</code>, and <code class="inline-code">created_at</code> without downtime or data corruption to existing student rows.</p>
+              </div>
+
+              <div class="feature-card">
+                <div class="feature-icon emerald">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <h4>Integrity Enforcement</h4>
+                <p>Equipped the schema with <code class="inline-code">UNIQUE</code> and <code class="inline-code">CHECK</code> constraints to reject malformed emails, invalid age ranges, and duplicate records.</p>
+              </div>
+
+              <div class="feature-card">
+                <div class="feature-icon purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                </div>
+                <h4>Audit Logging</h4>
+                <p>Recorded each schema alteration step atomically inside <code class="inline-code">schema_change_log</code> and registered version milestone in <code class="inline-code">schema_migrations</code>.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Full Schema Catalog Panel -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">All Public Schema Columns</h3>
+                <span class="panel-caption">Live catalog retrieved from PostgreSQL information_schema</span>
+              </div>
+            </div>
+            <div id="allSchema" class="table-wrap">
+              <div class="loading-state">Loading catalog...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MIGRATION HISTORY PAGE -->
+        <section class="page-view hidden" id="migrations">
+          <div class="view-header">
+            <div>
+              <span class="section-tag">CHANGE MANAGEMENT &amp; AUDITING</span>
+              <h1 class="view-title">Migration History</h1>
+              <p class="view-subtitle">Audit trail of recorded schema versions and granular DDL change operations in PostgreSQL</p>
+            </div>
+          </div>
+
+          <!-- Schema Migrations Milestones -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Schema Migration Versions (<code class="inline-code">schema_migrations</code>)</h3>
+                <span class="panel-caption">Formal migration milestones tracked in database</span>
+              </div>
+            </div>
+            <div id="migrationVersions" class="table-wrap">
+              <div class="loading-state">Loading migration versions...</div>
+            </div>
+          </div>
+
+          <!-- Granular DDL Change Log -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Granular Schema Change Log (<code class="inline-code">schema_change_log</code>)</h3>
+                <span class="panel-caption">Atomic schema modification entries recorded during evolution</span>
+              </div>
+            </div>
+            <div id="migrationChanges" class="table-wrap">
+              <div class="loading-state">Loading schema change log...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. INTEGRITY CONSTRAINTS PAGE -->
+        <section class="page-view hidden" id="constraints">
+          <div class="view-header">
+            <div>
+              <span class="section-tag">DATA INTEGRITY &amp; VALIDATION</span>
+              <h1 class="view-title">Integrity Constraints</h1>
+              <p class="view-subtitle">Active integrity constraints enforcing consistency, uniqueness, and relational correctness</p>
+            </div>
+          </div>
+
+          <!-- Constraint Definitions Overview -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Relational Constraint Types Explained</h3>
+                <span class="panel-caption">Core constraint principles protecting relational database accuracy</span>
+              </div>
+            </div>
+            <div class="constraints-definitions-grid">
+              <div class="cdef-card">
+                <div class="cdef-badge primary">PRIMARY KEY</div>
+                <h4>Unique Row Identifier</h4>
+                <p>Uniquely identifies every entity row. Guarantees non-nullability and uniqueness (e.g., <code class="inline-code">students.student_id</code>).</p>
+              </div>
+              <div class="cdef-card">
+                <div class="cdef-badge foreign">FOREIGN KEY</div>
+                <h4>Referential Integrity</h4>
+                <p>Enforces valid links between relations. Prevents orphan records (e.g., <code class="inline-code">students.department_id &rarr; departments.department_id</code>).</p>
+              </div>
+              <div class="cdef-card">
+                <div class="cdef-badge unique">UNIQUE</div>
+                <h4>Prevent Duplication</h4>
+                <p>Mandates that all non-null values across rows remain distinct (e.g., <code class="inline-code">students.email</code> and <code class="inline-code">students.phone</code>).</p>
+              </div>
+              <div class="cdef-card">
+                <div class="cdef-badge check">CHECK</div>
+                <h4>Domain Business Rules</h4>
+                <p>Evaluates boolean criteria for acceptable values (e.g., <code class="inline-code">age BETWEEN 16 AND 100</code>, email syntax).</p>
+              </div>
+              <div class="cdef-card">
+                <div class="cdef-badge notnull">NOT NULL</div>
+                <h4>Mandatory Data Entry</h4>
+                <p>Prohibits missing or undefined values for vital attributes (e.g., <code class="inline-code">full_name</code>, <code class="inline-code">email</code>).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Database Constraints List -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Active Database Constraints</h3>
+                <span class="panel-caption">Directly queried from PostgreSQL <code class="inline-code">information_schema.table_constraints</code></span>
+              </div>
+            </div>
+            <div id="constraintList" class="table-wrap">
+              <div class="loading-state">Loading active database constraints...</div>
+            </div>
+          </div>
+
+          <!-- Validation Scenarios: Successful vs Rejected -->
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title-wrap">
+                <h3 class="panel-title">Demonstrated Constraint Validation Scenarios</h3>
+                <span class="panel-caption">Verification of constraint enforcement without corrupting live database</span>
+              </div>
+            </div>
+            <div class="card-grid two-column">
+              <!-- Successful Test Scenario -->
+              <div class="test-scenario-card success-scenario">
+                <div class="scenario-head">
+                  <span class="scenario-badge green">PASSED &bull; SUCCESSFUL VALIDATION</span>
+                  <h4>Valid Student Insertion</h4>
+                </div>
+                <div class="scenario-body">
+                  <p class="scenario-desc">Operation adheres to all relational rules: unique ID, valid foreign key, age in range [16, 100], and correct email format.</p>
+                  <pre class="scenario-sql"><code>INSERT INTO students (
+  student_id, full_name, age,
+  department_id, email, phone
+) VALUES (
+  104, 'Ananya Desai', 21,
+  1, 'ananya@college.edu', '+919876543210'
+);</code></pre>
+                  <div class="scenario-result success">
+                    <strong>Result:</strong> Query successfully executes. Row committed to PostgreSQL.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rejected Test Scenarios -->
+              <div class="test-scenario-card error-scenario">
+                <div class="scenario-head">
+                  <span class="scenario-badge red">REJECTED &bull; INTEGRITY VIOLATION</span>
+                  <h4>Demonstrated Constraint Violations</h4>
+                </div>
+                <div class="scenario-body">
+                  <p class="scenario-desc">PostgreSQL actively blocks violating queries with descriptive integrity errors:</p>
+                  
+                  <div class="violation-item">
+                    <span class="violation-type">CHECK (Age Range)</span>
+                    <code class="violation-sql">INSERT INTO students (age) VALUES (14);</code>
+                    <span class="violation-err">ERROR: new row violates check constraint "students_age_check" (age >= 16 AND age <= 100)</span>
+                  </div>
+
+                  <div class="violation-item">
+                    <span class="violation-type">CHECK (Email Format)</span>
+                    <code class="violation-sql">INSERT INTO students (email) VALUES ('invalidemail');</code>
+                    <span class="violation-err">ERROR: new row violates check constraint "chk_students_email" (POSITION('@' IN email) > 1)</span>
+                  </div>
+
+                  <div class="violation-item">
+                    <span class="violation-type">UNIQUE (Duplicate Email)</span>
+                    <code class="violation-sql">INSERT INTO students (email) VALUES ('rahulsharma101@college.edu');</code>
+                    <span class="violation-err">ERROR: duplicate key value violates unique constraint "uq_students_email"</span>
+                  </div>
+
+                  <div class="violation-item">
+                    <span class="violation-type">FOREIGN KEY (Non-existent Dept)</span>
+                    <code class="violation-sql">INSERT INTO students (department_id) VALUES (999);</code>
+                    <span class="violation-err">ERROR: insert or update on table "students" violates foreign key constraint "students_department_id_fkey"</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- App Footer -->
+      <footer class="app-footer">
+        <div class="footer-left">
+          <span>Relational Database Schema Evolution &amp; Migration Analysis</span>
+          <span class="footer-sep">&bull;</span>
+          <span>Capstone DBMS Project</span>
+        </div>
+        <div class="footer-right">
+          <span>PostgreSQL 18</span>
+          <span class="footer-sep">&bull;</span>
+          <span>Flask Backend</span>
+          <span class="footer-sep">&bull;</span>
+          <span class="footer-badge">Academic Demonstration</span>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
